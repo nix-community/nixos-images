@@ -1,0 +1,29 @@
+name: Cache GC
+
+# Keeps the hestia binary cache within the cache quota of the repository.
+concurrency:
+  group: hestia-gc
+  cancel-in-progress: false
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gc:
+    runs-on: ubuntu-latest
+    permissions:
+      # Deleting cache entries needs actions:write.
+      actions: write
+      contents: read
+    steps:
+      - uses: NixOS/nix-installer-action@main
+      - uses: Mic92/hestia@v3
+      - name: Run garbage collection
+        run: '"$HESTIA_BIN" gc'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

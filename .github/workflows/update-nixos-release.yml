@@ -38,7 +38,7 @@ jobs:
           echo "version=$LATEST_VERSION" >> $GITHUB_OUTPUT
 
       - name: Setup Nix
-        uses: cachix/install-nix-action@v32
+        uses: NixOS/nix-installer-action@main
 
       - name: Update NixOS version
         run: |
