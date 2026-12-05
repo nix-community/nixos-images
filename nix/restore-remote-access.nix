@@ -1,6 +1,4 @@
 {
-  # We have a bug in 23.11 in combination with netboot.
-  boot.initrd.systemd.enable = true;
   boot.initrd.systemd.services.restore-state-from-initrd = {
     unitConfig = {
       DefaultDependencies = false;

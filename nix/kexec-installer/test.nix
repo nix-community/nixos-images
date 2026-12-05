@@ -94,7 +94,7 @@ pkgs.testers.runNixOSTest {
         with httpd:
             httpd.serve_forever()
     thread = Thread(target=serve_forever, args=(httpd, ))
-    thread.setDaemon(True)
+    thread.daemon = True
     thread.start()
 
     node1.wait_until_succeeds(f"curl -v -I http://10.0.2.2:{port}")
