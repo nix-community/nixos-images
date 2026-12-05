@@ -84,12 +84,19 @@ if printf "%s\n" "6.1" "$(uname -r)" | sort -c -V 2>&1; then
   kexecSyscallFlags="--kexec-syscall-auto"
 fi
 
-if ! sh -c "'$SCRIPT_DIR/kexec' --load '$SCRIPT_DIR/bzImage' \
-  $kexecSyscallFlags \
-  $kexec_extra_flags \
-  --initrd='$SCRIPT_DIR/initrd' --no-checks \
-  --command-line 'init=$init $kernelParams'"
-then
+load_kernel() {
+  sh -c "'$SCRIPT_DIR/kexec' --load '$SCRIPT_DIR/bzImage' \
+    $1 \
+    $kexec_extra_flags \
+    --initrd='$SCRIPT_DIR/initrd' --no-checks \
+    --command-line 'init=$init $kernelParams'"
+}
+
+# kexec_file_load can fail where kexec_load works, and kexec only falls
+# back by itself when the kernel does not have the syscall. Ubuntu 26.04
+# with Linux 7.0 fails with "Address not available" for our initrd.
+if ! load_kernel "$kexecSyscallFlags" &&
+  { [ -z "$kexecSyscallFlags" ] || ! load_kernel --kexec-syscall; }; then
   echo "kexec failed, dumping dmesg"
   dmesg | tail -n 100
   exit 1
